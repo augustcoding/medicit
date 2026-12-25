@@ -400,6 +400,15 @@
   color: #fff;
 }
 
+.sidebar-version {
+  margin-left: auto;
+  color: rgba(233, 239, 229, 0.48);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .sidebar-legal {
   display: flex;
   gap: 7px;

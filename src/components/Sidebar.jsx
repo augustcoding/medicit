@@ -14,6 +14,7 @@ export default function Sidebar({
   onHowItWorks,
   onApiKey,
   onCheckUpdates,
+  appVersion = '',
 }) {
   const busy = Boolean(busyConvId);
 
@@ -130,6 +131,7 @@ export default function Sidebar({
             <button type="button" className="sidebar-link" onClick={onCheckUpdates}>
               <RefreshCw size={15} aria-hidden="true" />
               <span>Check for updates</span>
+              {appVersion && <span className="sidebar-version">v{appVersion}</span>}
             </button>
           )}
 

@@ -81,10 +81,19 @@ function persistConversations(conversations, activeId) {
   }
 }
 
+function readNativeAppVersion() {
+  try {
+    return String(window.MediCiteAndroid?.getAppVersion?.() || '');
+  } catch {
+    return '';
+  }
+}
+
 const initial = sanitizeStoredState();
 
 export default function App() {
   const nativeApp = isNativeApp();
+  const nativeVersion = nativeApp ? readNativeAppVersion() : '';
   const [conversations, setConversations] = useState(initial.conversations);
   const [activeId, setActiveId] = useState(initial.activeId);
   const [composerValue, setComposerValue] = useState('');
@@ -410,6 +419,7 @@ export default function App() {
         onHowItWorks={openMethod}
         onApiKey={nativeApp ? openApiKey : null}
         onCheckUpdates={nativeApp ? openUpdateCheck : null}
+        appVersion={nativeVersion}
       />
 
       <div className="main">

@@ -511,6 +511,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String getAppVersion() {
+            return BuildConfig.VERSION_NAME;
+        }
+
+        @JavascriptInterface
         public void checkForUpdates() {
             mainHandler.post(() -> {
                 if (!destroyed.get() && !isFinishing() && appUpdater != null) {
