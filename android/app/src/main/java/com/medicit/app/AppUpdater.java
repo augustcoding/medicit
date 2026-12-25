@@ -222,7 +222,7 @@ final class AppUpdater {
         StringBuilder message = new StringBuilder();
         message.append("MediCite ").append(info.version).append(" is available. You have ")
                 .append(BuildConfig.VERSION_NAME).append(".");
-        String notes = info.notes == null ? "" : info.notes.trim();
+        String notes = plainTextNotes(info.notes);
         if (!notes.isEmpty()) {
             if (notes.length() > 900) notes = notes.substring(0, 900).trim() + "…";
             message.append("\n\n").append(notes);
@@ -526,6 +526,34 @@ final class AppUpdater {
     // ---------------------------------------------------------------------
     // Helpers
     // ---------------------------------------------------------------------
+
+    /**
+     * GitHub release notes are Markdown, but this dialog is plain text. Strip
+     * the common markers so users see tidy headings, bullets and links.
+     */
+    static String plainTextNotes(String markdown) {
+        if (markdown == null) return "";
+        String text = markdown.replace("\r\n", "\n").replace('\r', '\n');
+        text = text.replaceAll("(?s)<!--.*?-->", "");
+        text = text.replaceAll("\\[([^\\]]+)\\]\\(([^)]+)\\)", "$1 ($2)");
+        StringBuilder out = new StringBuilder();
+        for (String rawLine : text.split("\n", -1)) {
+            String line = rawLine.trim();
+            if (line.matches("^[-*_]{3,}$")) continue;
+            boolean heading = line.matches("^#{1,6}\\s+.*");
+            if (heading) {
+                line = line.replaceFirst("^#{1,6}\\s+", "");
+            } else if (line.matches("^[*+-]\\s+.*")) {
+                line = "• " + line.replaceFirst("^[*+-]\\s+", "");
+            } else if (line.matches("^>\\s?.*")) {
+                line = line.replaceFirst("^>\\s?", "");
+            }
+            line = line.replace("**", "").replace("__", "").replace("`", "");
+            if (heading && out.length() > 0) out.append('\n');
+            out.append(line).append('\n');
+        }
+        return out.toString().replaceAll("\n{3,}", "\n\n").trim();
+    }
 
     private static String normalizeVersion(String tag) {
         if (tag == null) return null;
