@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules/
+dist/
+.vite/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs / OS junk
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+test-results/
+playwright-report/
+
+# Android wrapper build output / local machine configuration
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+android/release/
+android/*.jks
+android/*.keystore
+android/keystore.properties
+release/
+*.apk

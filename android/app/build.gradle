@@ -1,0 +1,114 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Version is kept in android/gradle.properties so release tooling can bump it.
+def medicitVersionCode = (project.findProperty('medicitVersionCode') ?: '1').toString().toInteger()
+def medicitVersionName = (project.findProperty('medicitVersionName') ?: '1.0.0').toString()
+
+// Release signing lives OUTSIDE the repository (android/keystore.properties is
+// gitignored; environment variables are a fallback). Without it, a release
+// build is unsigned and cannot be published or used to update the app.
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+def releaseStorePath = keystoreProperties.getProperty('storeFile') ?: System.getenv('MEDICIT_KEYSTORE_FILE')
+def releaseStorePassword = keystoreProperties.getProperty('storePassword') ?: System.getenv('MEDICIT_KEYSTORE_PASSWORD')
+def releaseKeyAlias = keystoreProperties.getProperty('keyAlias') ?: System.getenv('MEDICIT_KEY_ALIAS')
+def releaseKeyPassword = keystoreProperties.getProperty('keyPassword') ?: System.getenv('MEDICIT_KEY_PASSWORD')
+def releaseSigningConfigured = releaseStorePath && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+def releaseStoreFile = releaseSigningConfigured ? rootProject.file(releaseStorePath) : null
+if (releaseSigningConfigured && !releaseStoreFile.exists()) {
+    throw new GradleException("Release keystore not found at ${releaseStoreFile}. Fix android/keystore.properties or the MEDICIT_KEYSTORE_* environment variables.")
+}
+
+android {
+    namespace 'com.medicit.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.medicit.app'
+        minSdk 26
+        targetSdk 34
+        versionCode medicitVersionCode
+        versionName medicitVersionName
+    }
+
+    signingConfigs {
+        if (releaseSigningConfigured) {
+            release {
+                storeFile releaseStoreFile
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
+    buildFeatures {
+        // Exposes BuildConfig.VERSION_NAME / VERSION_CODE to the updater and bridge.
+        buildConfig true
+    }
+
+    buildTypes {
+        debug {
+            // Signed with the local debug keystore so the APK can be side-loaded for testing.
+        }
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (releaseSigningConfigured) {
+                // Same key every release, so Android accepts in-app updates.
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError true
+        checkReleaseBuilds false
+    }
+}
+
+// Bundle the built frontend (dist/) into the APK as assets/www. Run `npm run build`
+// first, or use `npm run android:debug` / `npm run android:release`, which build
+// the web app and then invoke Gradle.
+def webDistDir = rootProject.file('../dist')
+// The assets root contains a `www` folder, so MainActivity loads assets/www/....
+def bundledAssetsDir = layout.buildDirectory.dir('generated/medicitAssets')
+
+tasks.register('syncWebAssets', Sync) {
+    description = 'Copies the built Vite frontend from dist/ into the APK assets.'
+    group = 'medicit'
+    doFirst {
+        if (!new File(webDistDir, 'index.html').exists()) {
+            throw new GradleException("Frontend build not found at ${webDistDir}. Run `npm run build` first.")
+        }
+    }
+    from webDistDir
+    into bundledAssetsDir.map { it.dir('www') }
+}
+
+android {
+    sourceSets {
+        main {
+            assets.srcDirs += bundledAssetsDir
+        }
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name.startsWith('merge') && task.name.endsWith('Assets')) {
+        task.dependsOn('syncWebAssets')
+    }
+}
+
+// The wrapper only uses framework APIs (WebView, SharedPreferences, AlertDialog),
+// so there are no third-party runtime dependencies to download or keep updated.

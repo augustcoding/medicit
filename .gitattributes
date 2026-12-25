@@ -1,0 +1,17 @@
+# Keep line endings consistent across Windows and Unix checkouts.
+* text=auto
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh text eol=lf
+android/gradlew text eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff2 binary
+*.jar binary
+*.jks binary
+*.keystore binary

@@ -1,0 +1,523 @@
+/* ==========================================================================
+   Chat layout, messages, pending and notice states
+   ========================================================================== */
+
+.chat-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 34px 32px 20px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+.chat-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: var(--content-w);
+  margin: 0 auto;
+}
+
+.chat-end {
+  height: 1px;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+}
+
+.message--user {
+  align-items: flex-end;
+  animation: rise 0.35s ease both;
+}
+
+.user-bubble {
+  max-width: min(660px, 86%);
+  padding: 13px 18px;
+  border-radius: 18px 18px 5px 18px;
+  background: linear-gradient(160deg, var(--forest-800), var(--forest-900));
+  color: #f7f5ec;
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  box-shadow: 0 12px 24px -18px rgba(16, 53, 47, 0.55);
+}
+
+.message--assistant {
+  animation: rise 0.4s ease both;
+}
+
+.assistant-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 11px;
+  padding-left: 2px;
+}
+
+.assistant-name {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.assistant-tag {
+  padding: 3px 7px;
+  border: 1px solid var(--sage-200);
+  border-radius: 6px;
+  background: var(--sage-100);
+  color: var(--green-strong);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   Citation chips
+   -------------------------------------------------------------------------- */
+
+.cite-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  white-space: normal;
+}
+
+.cite-chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  padding: 3px 6px;
+  border: 1px solid var(--sage-200);
+  border-radius: 7px;
+  background: var(--sage-100);
+  color: var(--green-strong);
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-decoration: none;
+  vertical-align: 1px;
+  white-space: nowrap;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.cite-chip:hover {
+  border-color: var(--forest-800);
+  background: var(--forest-800);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.bottom-line-text .cite-chips,
+.finding-list p .cite-chips,
+.callout-list .cite-chips {
+  margin-left: 5px;
+}
+
+.bottom-line-text .cite-chips {
+  display: inline-flex;
+  vertical-align: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Pending / progress card
+   -------------------------------------------------------------------------- */
+
+.pending-card {
+  position: relative;
+  max-width: 560px;
+  padding: 20px 22px 18px;
+  overflow: hidden;
+  border: 1px solid rgba(20, 35, 31, 0.09);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: var(--shadow-md);
+}
+
+.pending-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, transparent, rgba(30, 107, 91, 0.78), rgba(226, 173, 84, 0.72), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s linear infinite;
+}
+
+.pending-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 15px;
+}
+
+.pending-spark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--sage-100);
+  color: var(--green-strong);
+  animation: softPulse 2.2s ease-in-out infinite;
+}
+
+.pending-head strong {
+  display: block;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.pending-head div > span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted-2);
+  font-size: 11.5px;
+}
+
+.stage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 0 16px;
+  padding: 0;
+  border-left: 1px solid #e1e8e2;
+  list-style: none;
+}
+
+.stage {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-left: -17px;
+  padding: 6px 0;
+}
+
+.stage-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  border: 1px solid #d9e2dc;
+  border-radius: 50%;
+  background: #fff;
+  color: transparent;
+}
+
+.stage--done .stage-icon {
+  border-color: var(--sage-300);
+  background: var(--sage-100);
+  color: var(--green-strong);
+}
+
+.stage--current .stage-icon {
+  border-color: var(--forest-800);
+  background: var(--forest-800);
+  color: var(--cream);
+}
+
+.stage--future .stage-icon {
+  border-color: #e3e9e4;
+  background: #f6f8f5;
+}
+
+.stage-text {
+  padding-top: 1px;
+  color: var(--muted-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.stage--done .stage-text {
+  color: var(--muted);
+}
+
+.stage--current .stage-text {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.stage-text em {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+/* --------------------------------------------------------------------------
+   Error / stopped / notice cards
+   -------------------------------------------------------------------------- */
+
+.error-card,
+.stopped-card {
+  display: flex;
+  gap: 12px;
+  max-width: 680px;
+  padding: 16px 18px;
+  border: 1px solid var(--danger-line);
+  border-radius: 17px;
+  background: #fffaf8;
+  box-shadow: var(--shadow-sm);
+}
+
+.stopped-card {
+  border-color: var(--line);
+  background: #fafbf8;
+}
+
+.error-icon,
+.stopped-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+
+.error-icon {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.stopped-icon {
+  background: #f0f3ef;
+  color: var(--muted);
+}
+
+.error-copy h3 {
+  margin: 1px 0 4px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.error-copy p {
+  margin: 0 0 10px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.retry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid #d6dfd9;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.retry-btn:hover:not(:disabled) {
+  border-color: #b9cdc3;
+  background: #f6f9f6;
+  color: var(--ink);
+}
+
+.retry-btn:disabled {
+  opacity: 0.55;
+}
+
+.notice-card {
+  max-width: 720px;
+  padding: 20px 22px;
+  border: 1px solid rgba(20, 35, 31, 0.09);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: var(--shadow-md);
+}
+
+.notice-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.notice-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--sage-100);
+  color: var(--green-strong);
+}
+
+.notice-head h3 {
+  margin: 1px 0 5px;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.notice-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.notice-details {
+  margin-top: 13px;
+  padding-top: 10px;
+  border-top: 1px dashed #dfe6e0;
+}
+
+.notice-details summary {
+  color: var(--green-strong);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notice-details code {
+  display: block;
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #eef2ee;
+  color: #33443e;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notice-examples {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.notice-examples > span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted-2);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.notice-examples > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.notice-examples button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.notice-examples button:hover:not(:disabled) {
+  border-color: #b9d2c7;
+  color: var(--ink);
+}
+
+.notice-examples button svg {
+  flex: 0 0 auto;
+  color: var(--green);
+}
+
+.notice-examples button:disabled {
+  opacity: 0.55;
+}
+
+/* --------------------------------------------------------------------------
+   Composer dock
+   -------------------------------------------------------------------------- */
+
+.composer-dock {
+  flex: 0 0 auto;
+  padding: 6px 32px 16px;
+  background: linear-gradient(180deg, rgba(242, 244, 239, 0) 0%, rgba(242, 244, 239, 0.94) 28%, #f2f4ef 100%);
+}
+
+.composer-dock-inner {
+  max-width: var(--content-w);
+  margin: 0 auto;
+}
+
+.composer--dock {
+  padding: 13px 14px 10px 16px;
+  border-color: rgba(20, 35, 31, 0.11);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 18px 40px -26px rgba(16, 53, 47, 0.4), 0 2px 5px rgba(16, 53, 47, 0.04);
+}
+
+.composer--dock textarea {
+  min-height: 24px;
+  padding-top: 1px;
+  font-size: 14.5px;
+}
+
+.composer--dock .composer-bar {
+  margin-top: 5px;
+}
+
+.composer--dock .send-btn {
+  width: 37px;
+  height: 37px;
+  border-radius: 11px;
+}
+
+.dock-note {
+  margin: 8px 0 0;
+  color: var(--muted-2);
+  font-size: 10.5px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* Scrollbars inside the app */
+.chat-scroll,
+.landing-scroll,
+.modal-body {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20, 35, 31, 0.22) transparent;
+}

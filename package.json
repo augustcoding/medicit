@@ -1,0 +1,29 @@
+{
+  "name": "medicit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A PubMed-grounded medical evidence chatbot with claim-level citations.",
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c green,cyan \"node --watch server/index.js\" \"vite\"",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "vite build && node tests/e2e.mjs",
+    "release:android": "node scripts/release-android.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "fast-xml-parser": "^5.12.2",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.6"
+  }
+}
