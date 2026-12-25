@@ -161,8 +161,9 @@ export default function MethodModal({ open, onClose, nativeApp = false }) {
                     Your question and recent chat turns are sent from this device to Google&rsquo;s Gemini API for
                     search planning and synthesis, and query terms are sent to NCBI PubMed. Your Gemini API key is
                     stored encrypted on this phone and is only sent to Google&rsquo;s Gemini API. Conversation history
-                    stays in this app&rsquo;s local storage on your phone. Do not enter personal health information you
-                    would not share with these services.
+                    stays in this app&rsquo;s local storage on your phone. MediCite also contacts GitHub to check for
+                    app updates; that request includes only app version information, never your API key, questions or
+                    history. Do not enter personal health information you would not share with these services.
                   </>
                 ) : (
                   <>
