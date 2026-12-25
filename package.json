@@ -1,6 +1,6 @@
 {
   "name": "medicit",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "description": "A PubMed-grounded medical evidence chatbot with claim-level citations.",
